@@ -8,10 +8,10 @@
     <!-- Скрипт графика -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
-    <!-- Подключение шрифта Chakra Petch -->
+    <!-- Подключение шрифтов Chakra Petch и Montserrat -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
     
     <style>
         /* Жесткий сброс стилей: убираем все круги и овалы */
@@ -125,10 +125,38 @@
             background-color: #000000;
         }
 
+        /* Нижняя надпись о переименовании */
+        .footer-notice {
+            margin-top: 40px;
+            font-family: 'Montserrat', sans-serif !important;
+            color: #777777; /* Приятный серый текст */
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.6;
+            text-transform: none; /* Убираем глобальный uppercase, чтобы twen был с маленькой буквы */
+            letter-spacing: 0.5px;
+        }
+
+        .footer-notice .old-name {
+            font-family: 'Chakra Petch', sans-serif !important;
+            font-weight: 700;
+            color: #777777;
+            text-transform: uppercase;
+        }
+
+        .footer-notice .new-name {
+            font-family: 'Montserrat', sans-serif !important;
+            color: #ffffff; /* Белый цвет для нового названия */
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
         @media (max-width: 480px) {
             .rate-plate { font-size: 34px; }
             h1 { font-size: 30px; }
             .tg-button { font-size: 20px; }
+            .footer-notice { font-size: 13px; }
         }
     </style>
 </head>
@@ -155,6 +183,11 @@
         <!-- График -->
         <div class="chart-container">
             <canvas id="rateChart"></canvas>
+        </div>
+
+        <!-- Надпись внизу -->
+        <div class="footer-notice">
+            С 1 июня 2026 года отдел продажи робуксов будет называться не <span class="old-name">DMITORSHOP</span>, а <span class="new-name">twen</span>
         </div>
     </div>
 
@@ -206,7 +239,7 @@
             }
         });
 
-        // --- Логика генерации курса (по вашему ТЗ) ---
+        // --- Логика генерации курса ---
         let currentRate = 0.55;
         let state = 'HOLD'; 
         let holdSeconds = 3; 
