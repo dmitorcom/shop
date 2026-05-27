@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dmitorshop - Курс Робуксов</title>
+    
+    <!-- Скрипт графика -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Подключение шрифта Chakra Petch -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Жесткий сброс стилей: убираем все круги и овалы */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 0 !important; 
+        }
+
+        body {
+            font-family: 'Chakra Petch', sans-serif !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            text-transform: uppercase;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            letter-spacing: 6px;
+            color: #888888;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        /* Белая плашка с курсом */
+        .rate-plate {
+            background-color: #ffffff;
+            color: #000000;
+            width: 100%;
+            padding: 25px 20px;
+            font-size: 48px;
+            font-weight: 700;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            border: 2px solid #ffffff;
+        }
+
+        .rate-plate span.symbol {
+            font-weight: 400;
+            color: #444444;
+        }
+
+        /* Кнопка перехода в Telegram */
+        .tg-button {
+            background-color: #ffffff;
+            color: #000000;
+            text-decoration: none;
+            width: 100%;
+            padding: 20px;
+            font-size: 26px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            transition: all 0.2s;
+            border: 2px solid #ffffff;
+            letter-spacing: 2px;
+        }
+
+        .tg-button:hover {
+            background-color: #000000;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+        }
+
+        .tg-button:hover svg {
+            fill: #ffffff;
+        }
+
+        /* Логотип Telegram (SVG) */
+        .tg-logo {
+            width: 32px;
+            height: 32px;
+            fill: #000000;
+            transition: fill 0.2s;
+        }
+
+        /* Контейнер графика */
+        .chart-container {
+            margin-top: 50px;
+            width: 100%;
+            height: 300px;
+            border: 2px solid #333333; /* Острые границы */
+            padding: 20px;
+            background-color: #000000;
+        }
+
+        @media (max-width: 480px) {
+            .rate-plate { font-size: 34px; }
+            h1 { font-size: 30px; }
+            .tg-button { font-size: 20px; }
+        }
+    </style>
+</head>
+<!-- Бронебойный черный фон прямо в HTML -->
+<body style="background-color: #000000 !important; color: #ffffff !important;">
+
+    <div class="container">
+        <div class="subtitle">DMITORSHOP</div>
+        <h1>КУРС РОБУКСОВ</h1>
+
+        <!-- Плашка с курсом -->
+        <div class="rate-plate">
+            1 R$ <span class="symbol">≈</span> <span id="rate-value">0.55</span> ₽
+        </div>
+
+        <!-- Кнопка Telegram -->
+        <a href="https://t.me/dcomsup" target="_blank" class="tg-button">
+            <svg class="tg-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20.665,3.717l-17.73,6.837c-1.21,0.486-1.203,1.161-0.222,1.462l4.552,1.42l10.532-6.645 c0.498-0.303,0.953-0.14,0.579,0.192l-8.533,7.701h0l-0.265,3.954c0.387,0,0.558-0.178,0.773-0.385l1.856-1.804l3.864,2.853 c0.712,0.393,1.226,0.19,1.401-0.655l2.535-11.933C21.326,3.619,20.916,3.46,20.665,3.717z"/>
+            </svg>
+            КУПИТЬ РОБУКСЫ
+        </a>
+
+        <!-- График -->
+        <div class="chart-container">
+            <canvas id="rateChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('rateChart').getContext('2d');
+        const dataLength = 20; 
+        const dataPoints = Array(dataLength).fill(0.55); 
+        const labels = Array(dataLength).fill(''); 
+
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: dataPoints,
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#000000',
+                    pointRadius: 4,
+                    pointStyle: 'rect', // Острые квадратные точки
+                    tension: 0, 
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 0 },
+                scales: {
+                    y: {
+                        min: 0.54, 
+                        max: 0.61, 
+                        grid: { color: '#222222' },
+                        ticks: {
+                            color: '#ffffff',
+                            font: { family: "'Chakra Petch', sans-serif", size: 16, weight: '700' },
+                            stepSize: 0.01 
+                        }
+                    },
+                    x: {
+                        grid: { display: false }, 
+                        ticks: { display: false } 
+                    }
+                },
+                plugins: {
+                    legend: { display: false }, 
+                    tooltip: { enabled: false } 
+                }
+            }
+        });
+
+        // --- Логика генерации курса (по вашему ТЗ) ---
+        let currentRate = 0.55;
+        let state = 'HOLD'; 
+        let holdSeconds = 3; 
+        let targetRate = 0.55;
+
+        function updateSimulation() {
+            if (state === 'HOLD') {
+                if (holdSeconds > 0) {
+                    holdSeconds--;
+                } else {
+                    state = 'GROWING';
+                    let rand = Math.random();
+                    if (rand < 0.15) {
+                        targetRate = 0.60;
+                    } else {
+                        targetRate = (Math.floor(Math.random() * 4) + 56) / 100;
+                    }
+                }
+            } else if (state === 'GROWING') {
+                if (currentRate < targetRate) {
+                    let step = (Math.random() < 0.5) ? 0.01 : 0.02;
+                    currentRate = Math.min(currentRate + step, targetRate);
+                    currentRate = Math.round(currentRate * 100) / 100; 
+                }
+                
+                if (currentRate >= targetRate) {
+                    state = 'FALLING';
+                }
+            } else if (state === 'FALLING') {
+                currentRate = 0.55;
+                state = 'HOLD';
+                holdSeconds = Math.floor(Math.random() * 9) + 1; 
+            }
+
+            document.getElementById('rate-value').innerText = currentRate.toFixed(2);
+            dataPoints.shift();
+            dataPoints.push(currentRate);
+            chart.update();
+        }
+
+        setInterval(updateSimulation, 1000);
+    </script>
+</body>
+</html>
